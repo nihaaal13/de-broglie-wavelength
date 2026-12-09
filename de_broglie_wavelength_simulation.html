@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>de Broglie Wavelength Virtual Lab</title>
+<style>
+:root{--ink:#242424;--brown:#74452f;--cream:#f7f1ec;--line:#d9cec6}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f3f4f6;color:var(--ink);padding:22px}
+main{max-width:1050px;margin:auto;background:white;border:1px solid #ddd;box-shadow:0 3px 14px #0001}
+header{background:var(--brown);color:white;padding:22px;text-align:center}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;font-size:14px}
+.intro{margin:18px;padding:13px;background:var(--cream);border:1px solid var(--line);border-radius:7px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 18px 18px}
+.panel{border:1px solid var(--line);border-radius:8px;padding:16px}
+h2{font-size:18px;color:var(--brown);margin:0 0 14px}
+label{display:block;font-weight:bold;margin:12px 0 7px}
+input[type=range]{width:100%;accent-color:var(--brown)}
+.value{font-weight:bold;color:var(--brown)}
+.readings{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reading{background:#faf7f4;border:1px solid var(--line);padding:12px;border-radius:6px}
+.reading small{display:block;color:#666;margin-bottom:7px}
+.reading strong{font-size:21px;color:var(--brown)}
+.equation{background:#f7f1ec;padding:12px;border-radius:6px;text-align:center;margin-top:12px;font-size:17px}
+.diagram{width:100%;height:auto;margin-top:8px}
+canvas{width:100%;height:270px;border:1px solid #eee;border-radius:6px}
+.note{font-size:13px;color:#555;line-height:1.5}
+footer{padding:14px 18px;background:#fafafa;border-top:1px solid #eee;font-size:12px;color:#666}
+@media(max-width:720px){.layout{grid-template-columns:1fr}body{padding:8px}header h1{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>de Broglie Wavelength Virtual Lab</h1><p>Determination of de Broglie Wavelength of Electrons</p></header>
+<div class="intro">Change the accelerating potential using the slider. The simulation calculates the non-relativistic de Broglie wavelength of an electron and plots how wavelength changes with voltage.</div>
+<div class="layout">
+<section class="panel">
+<h2>1. Experimental settings</h2>
+<label for="voltage">Accelerating voltage: <span class="value" id="vlabel">250 V</span></label>
+<input id="voltage" type="range" min="50" max="1000" step="10" value="250">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#666"><span>50 V</span><span>1000 V</span></div>
+<svg class="diagram" viewBox="0 0 600 180" role="img" aria-label="Electron gun, crystal and detector schematic">
+<rect x="8" y="45" width="130" height="75" rx="5" fill="#f7f1ec" stroke="#74452f" stroke-width="2"/>
+<text x="73" y="77" text-anchor="middle" font-size="17" fill="#242424">Electron</text><text x="73" y="98" text-anchor="middle" font-size="17" fill="#242424">gun</text>
+<path d="M140 82 H225" stroke="#74452f" stroke-width="3"/><path d="M215 73 L227 82 L215 91" fill="none" stroke="#74452f" stroke-width="3"/>
+<rect x="235" y="35" width="125" height="95" rx="5" fill="#f7f1ec" stroke="#74452f" stroke-width="2"/>
+<text x="297" y="88" text-anchor="middle" font-size="17" fill="#242424">Crystal</text>
+<path d="M362 82 H455" stroke="#74452f" stroke-width="3"/><path d="M445 73 L457 82 L445 91" fill="none" stroke="#74452f" stroke-width="3"/>
+<rect x="465" y="45" width="125" height="75" rx="5" fill="#f7f1ec" stroke="#74452f" stroke-width="2"/>
+<text x="527" y="88" text-anchor="middle" font-size="17" fill="#242424">Detector</text>
+<text x="300" y="160" text-anchor="middle" font-size="13" fill="#666">Schematic principle of electron diffraction</text>
+</svg>
+<p class="note">Electrons accelerated towards a crystalline target can produce a diffraction pattern. The wavelength is calculated from the electron momentum.</p>
+</section>
+<section class="panel">
+<h2>2. Live calculated values</h2>
+<div class="readings">
+<div class="reading"><small>Accelerating voltage</small><strong id="voltageOut">250 V</strong></div>
+<div class="reading"><small>de Broglie wavelength</small><strong id="lambdaOut">0.776 Å</strong></div>
+<div class="reading"><small>Wavelength in metres</small><strong id="metresOut">7.76 × 10⁻¹¹ m</strong></div>
+<div class="reading"><small>Electron momentum</small><strong id="momentumOut">1.71 × 10⁻²⁴ kg m/s</strong></div>
+</div>
+<div class="equation">λ = h / √(2meV) = 12.27 / √V Å</div>
+<p class="note">Model constants: h = 6.626 × 10⁻³⁴ J s, electron mass = 9.109 × 10⁻³¹ kg, electron charge = 1.602 × 10⁻¹⁹ C. The displayed formula is non-relativistic.</p>
+</section>
+<section class="panel" style="grid-column:1/-1">
+<h2>3. Wavelength versus accelerating voltage</h2>
+<canvas id="plot" width="900" height="330" aria-label="Graph of de Broglie wavelength against accelerating voltage"></canvas>
+<p class="note">The curve decreases as voltage increases. This shows that electron wavelength is inversely proportional to the square root of accelerating voltage.</p>
+</section>
+</div>
+<footer>Educational simulation only. The numerical results are theoretical calculations, not physical laboratory measurements.</footer>
+</main>
+<script>
+const slider=document.getElementById('voltage'), canvas=document.getElementById('plot'), ctx=canvas.getContext('2d');
+function draw(){
+ const V=Number(slider.value), lam=12.27/Math.sqrt(V);
+ document.getElementById('vlabel').textContent=V+' V';
+ document.getElementById('voltageOut').textContent=V+' V';
+ document.getElementById('lambdaOut').textContent=lam.toFixed(3)+' Å';
+ document.getElementById('metresOut').textContent=(lam*1e-10).toExponential(2).replace('e-',' × 10⁻')+' m';
+ const p=Math.sqrt(2*9.1093837e-31*1.602176634e-19*V);
+ document.getElementById('momentumOut').textContent=p.toExponential(2).replace('e-',' × 10⁻')+' kg m/s';
+ const w=canvas.width,h=canvas.height,L=70,R=25,T=20,B=55;
+ ctx.clearRect(0,0,w,h);ctx.strokeStyle='#333';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,h-B);ctx.lineTo(w-R,h-B);ctx.stroke();
+ ctx.font='14px Arial';ctx.fillStyle='#333';ctx.fillText('Wavelength (Å)',8,18);ctx.fillText('Accelerating voltage (V)',w/2-80,h-12);
+ const xmin=50,xmax=1000,ymin=0,ymax=2;
+ for(let i=0;i<=5;i++){let yy=T+(h-B-T)*i/5;ctx.strokeStyle='#e5e5e5';ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(w-R,yy);ctx.stroke();ctx.fillStyle='#555';ctx.fillText((ymax-i*ymax/5).toFixed(1),25,yy+4);}
+ for(let i=0;i<=5;i++){let xx=L+(w-R-L)*i/5;ctx.fillStyle='#555';ctx.fillText(String(xmin+i*(xmax-xmin)/5),xx-12,h-B+22);}
+ ctx.strokeStyle='#74452f';ctx.lineWidth=3;ctx.beginPath();
+ for(let v=xmin;v<=xmax;v+=5){let xx=L+(v-xmin)/(xmax-xmin)*(w-R-L), yy=T+(ymax-12.27/Math.sqrt(v))/ymax*(h-B-T);if(v===xmin)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);}ctx.stroke();
+ let px=L+(V-xmin)/(xmax-xmin)*(w-R-L),py=T+(ymax-lam)/ymax*(h-B-T);
+ ctx.fillStyle='#b36a3c';ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fill();
+}
+slider.addEventListener('input',draw);draw();
+</script>
+</body>
+</html>
